@@ -9,6 +9,7 @@
 <title>YeY Aplikace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap&subset=latin-ext" rel="stylesheet">
+<script src="/yey.js"></script>
 <style>
 :root{
   --bg:#0b0b0c; --bg2:#151517; --glass:rgba(255,255,255,.06); --line:rgba(255,255,255,.09);
@@ -77,6 +78,24 @@ body{
   width:min(528px,calc(100% - 32px));display:flex;justify-content:space-around;padding:12px 10px;border-radius:30px;
   background:rgba(40,40,44,.55);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%)}
 .dock .label{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-8px -16px 20px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--glass);color:var(--text);font:600 13px Inter,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer}
+.chip.on{background:linear-gradient(145deg,#ffd84d,#d4a017);color:#111;border-color:transparent}
+.sec-row{display:flex;justify-content:space-between;align-items:center;margin:6px 6px 12px}
+.sec-row .section{margin:0}
+.viewtog{display:flex;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:2px}
+.viewtog button{border:0;background:none;color:var(--muted);font:600 12px Inter,sans-serif;padding:5px 10px;border-radius:8px;cursor:pointer}
+.viewtog button.on{background:rgba(245,197,24,.16);color:var(--gold)}
+.list{display:flex;flex-direction:column;gap:10px;margin-bottom:30px}
+.row{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text);background:var(--glass);border:1px solid var(--line);
+  border-radius:18px;padding:12px 14px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transition:border-color .15s}
+.row:hover{border-color:rgba(245,197,24,.45)}
+.row .icon{width:52px;height:52px;border-radius:13px;flex:none}
+.row .icon svg{width:26px;height:26px}
+.row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.row p{color:var(--muted);font-size:13px;line-height:1.4}
+.row .badge{position:static;margin-left:6px;border:0;vertical-align:2px}
 .empty{color:var(--muted);text-align:center;padding:20px;display:none}
 footer{text-align:center;color:#5c5c62;font-size:12px;margin-top:10px}
 @media (max-width:380px){.icon{width:56px;height:56px;border-radius:14px}.icon svg{width:28px;height:28px}.clock{font-size:64px}}
@@ -100,9 +119,10 @@ footer{text-align:center;color:#5c5c62;font-size:12px;margin-top:10px}
 
   <label class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Hledat aplikaci" autocomplete="off">
+    <input id="q" type="search" placeholder="Hledat aplikaci nebo funkci" autocomplete="off">
   </label>
 
+  <div class="chips" id="chips"></div>
   <div id="sections"></div>
   <div class="empty" id="empty">Nic nenalezeno</div>
   <footer>app.yey.cz</footer>
@@ -111,18 +131,29 @@ footer{text-align:center;color:#5c5c62;font-size:12px;margin-top:10px}
 <nav class="dock" id="dock"></nav>
 
 <script>
-/* ===== SEZNAM APLIKACÍ — nové stačí přidat sem =====
-   tone: gold | dark | grey ; dock: true = i v doku dole ; badge: "NOVÉ" apod. */
-const APPS = [
-  {name:"Rozpočet stavby", url:"rozpocet.html", group:"Stavba", tone:"gold", icon:"calc", dock:true, badge:"NOVÉ"},
-  {name:"YeY Kancelář",    url:"https://yey.cz/yey.html", group:"Kancelář", tone:"yey", icon:"yey", dock:true},
-  {name:"Audit faktur",    url:"audit.html",  group:"Kancelář", tone:"dark", icon:"invoice", dock:true},
-  {name:"Výkresy",        url:"vykresy.html", group:"Stavba", tone:"dark", icon:"dwg", dock:false, badge:"NOVÉ"},
-  {name:"Pixel Trezor",    url:"stego.html",    group:"Nástroje", tone:"dark", icon:"lock", dock:true},
-  {name:"Obraz Trezor",    url:"obraz.html",    group:"Nástroje", tone:"gold", icon:"art", dock:false, badge:"NOVÉ"},
-];
+/* Seznam aplikací je v /yey.js (YEY_APPS) – nové aplikace stačí přidat tam.
+   Štítek "NOVÉ" u aplikace: BADGES níže. */
+const APPS = window.YEY_APPS, CATS = window.YEY_CATS;
+const BADGES = {rozpocet:"NOVÉ", obraz:"NOVÉ"};
+APPS.forEach(a => { if (BADGES[a.id]) a.badge = BADGES[a.id]; });
 
 const ICONS = {
+  redact:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><rect x="8.5" y="11" width="8" height="3" fill="currentColor"/><path d="M8.5 17.5h5"/></svg>',
+  compare:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 8h2M5.5 11h2M16.5 8h2M16.5 11h2M16.5 14h2"/></svg>',
+  textsel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 9h8M12 9v7"/></svg>',
+  print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>',
+  zip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M11 2v2h2v2h-2v2h2v2h-2"/><rect x="10" y="13" width="4" height="5" rx="1"/></svg>',
+  cube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>',
+  convert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="8" height="8" rx="1"/><path d="M2 8h4v4"/><path d="M17 12l4 2.3v4.4L17 21l-4-2.3v-4.4z"/><path d="M12 7h5a2 2 0 0 1 2 2v1"/><path d="m17 8 2 2 2-2"/></svg>',
+  floor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 12h7v9M14 3v6h7M14 13h7"/><circle cx="17" cy="17" r="1.3" fill="currentColor"/></svg>',
+  tiles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1" transform="rotate(4 17 7)"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>',
+  g2048:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+  snake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h7V13H6V6h10v8"/><circle cx="19" cy="18" r="1.6" fill="currentColor"/></svg>',
+  bin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>',
+  run:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4.5" r="2"/><path d="m7 21 3-6 3 2v5M8 11l3-4 4 2 3 3M11 7l-1 5"/></svg>',
+  lcd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="6" y="8" width="12" height="8" rx="1"/><path d="M9 14l2-3 2 2 2-3"/></svg>',
+  town:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20M4 21V11l5-4 5 4v10M14 21V8h6v13"/><path d="M8 21v-4h2v4"/></svg>',
+  radar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18 6"/><circle cx="16" cy="15" r="1.2" fill="currentColor"/></svg>',
   calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/><path d="M12 5V2"/></svg>',
   invoice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h5"/></svg>',
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
@@ -144,21 +175,38 @@ const tile = (a,withBadge=true) => `
       <div class="icon t-${a.tone||'dark'}">${ICONS[a.icon]||ICONS.app}</div>
       ${withBadge&&a.badge?`<span class="badge">${esc(a.badge)}</span>`:""}
     </div>
-    <span class="label">${esc(a.name)}</span>
+    <span class="label">${esc(a.short||a.name)}</span>
   </a>`;
 
-function render(q=""){
-  q=q.trim().toLowerCase();
-  const list=APPS.filter(a=>!q||a.name.toLowerCase().includes(q)||(a.group||"").toLowerCase().includes(q));
-  const groups=[...new Set(list.map(a=>a.group||"Ostatní"))];
-  document.getElementById("sections").innerHTML=groups.map(g=>`
-    <div class="section">${esc(g)}</div>
-    <div class="grid">${list.filter(a=>(a.group||"Ostatní")===g).map(a=>tile(a)).join("")}</div>`).join("");
+let CAT = "all", VIEW = "grid";
+try { VIEW = localStorage.getItem("yeyView") || "grid"; } catch(e) {}
+const row = a => `
+  <a class="row" href="${esc(a.url)}">
+    <div class="icon t-${a.tone||'dark'}">${ICONS[a.icon]||ICONS.app}</div>
+    <div><b>${esc(a.name)}${a.badge?`<span class="badge">${esc(a.badge)}</span>`:""}</b><p>${esc(a.desc||"")}</p></div>
+  </a>`;
+
+function render(q){
+  q=(q??document.getElementById("q").value).trim().toLowerCase();
+  const list=APPS.filter(a=>(CAT==="all"||a.cat===CAT)&&(!q||[a.name,a.desc,(CATS.find(c=>c.id===a.cat)||{}).name].join(" ").toLowerCase().includes(q)));
+  const cats=CATS.filter(c=>list.some(a=>a.cat===c.id));
+  document.getElementById("sections").innerHTML=cats.map((c,i)=>`
+    <div class="sec-row"><div class="section">${esc(c.name)}</div>${i===0?`<div class="viewtog"><button data-v="grid" class="${VIEW==="grid"?"on":""}">Ikony</button><button data-v="list" class="${VIEW==="list"?"on":""}">Funkce</button></div>`:""}</div>
+    ${VIEW==="list"
+      ? `<div class="list">${list.filter(a=>a.cat===c.id).map(row).join("")}</div>`
+      : `<div class="grid">${list.filter(a=>a.cat===c.id).map(a=>tile(a)).join("")}</div>`}`).join("");
   document.getElementById("empty").style.display=list.length?"none":"block";
+  document.querySelectorAll(".viewtog button").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{localStorage.setItem("yeyView",VIEW)}catch(e){}render();});
+}
+function chips(){
+  const all=[{id:"all",name:"Vše"}].concat(CATS.map(c=>({id:c.id,name:c.name.split(" ")[0]})));
+  const el=document.getElementById("chips");
+  el.innerHTML=all.map(c=>`<button class="chip${CAT===c.id?" on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{CAT=b.dataset.c;chips();render();});
 }
 document.getElementById("dock").innerHTML=APPS.filter(a=>a.dock).slice(0,4).map(a=>tile(a,false)).join("");
 document.getElementById("q").addEventListener("input",e=>render(e.target.value));
-render();
+chips(); render();
 
 function tick(){
   const d=new Date(), t=d.toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});

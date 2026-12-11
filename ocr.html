@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="cs" data-app="ocr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF - OCR · YeY</title>
+<style>
+  :root{
+    --psas-green:#f5c518;
+    --psas-green-dark:#f5c518;
+    --psas-orange:#f5c518;
+    --psas-orange-dark:#f5c518;
+    --ink:#d6d6d8;
+    --muted:#87878e;
+    --line:#2e2e30;
+    --bg:#131315;
+    --card:#161618;
+    --danger:#c0392b;
+    --radius:12px;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.05);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:960px;margin:0 auto;padding:0 16px 64px}
+
+  header{background:#151517;color:#fff}
+  header .bar{max-width:960px;margin:0 auto;padding:18px 16px;display:flex;align-items:center;gap:14px}
+  header .mark{width:40px;height:40px;border-radius:9px;background:#161618;display:grid;place-items:center;flex:0 0 auto}
+  header .mark span{color:var(--psas-green);font-weight:800;font-size:20px;letter-spacing:-.5px}
+  header h1{margin:0;font-size:20px;font-weight:700}
+  header p{margin:2px 0 0;font-size:13px;opacity:.9}
+  header .accent{height:4px;background:#151517}
+  .info-btn{margin-left:auto;flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.09);color:#fff;cursor:pointer;display:grid;place-items:center;transition:.15s}
+  .info-btn:hover{background:rgba(255,255,255,0.12);border-color:#2a2a2d}
+  .info-btn:focus-visible{outline:2px solid #2a2a2d;outline-offset:2px}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(18,28,23,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60;opacity:0;animation:fade .18s ease forwards}
+  .modal-overlay[hidden]{display:none}
+  @keyframes fade{to{opacity:1}}
+  .modal{background:#161618;border-radius:16px;max-width:440px;width:100%;padding:26px 24px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.28);max-height:90vh;overflow:auto}
+  .modal h3{margin:0 0 10px;font-size:19px;color:var(--psas-green-dark);font-weight:700}
+  .modal-bar{height:3px;border-radius:99px;background:linear-gradient(90deg,var(--psas-green) 0 62%,var(--psas-orange) 62% 100%);margin:0 0 16px;color:#111}
+  .modal-head{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--psas-green-dark)}
+  .modal-org{margin:0 0 14px;font-size:13.5px;color:var(--ink)}
+  .modal-p{margin:0 0 12px;font-size:13.5px;color:#c7c7ca;line-height:1.55}
+  .modal-facts{background:#2b2510;border:1px solid rgba(245,197,24,0.3);border-radius:10px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--psas-green-dark)}
+  .modal-facts b{font-weight:700}
+  .modal-facts a{color:var(--psas-green-dark);text-decoration:underline}
+  .modal-facts a:hover{color:var(--psas-green)}
+  .modal-actions{display:flex;justify-content:flex-end;margin-top:18px}
+  .modal-actions .btn{background:var(--psas-green);border-color:var(--psas-green);color:#111;padding:10px 24px;font-size:14px}
+  .modal-actions .btn:hover{background:var(--psas-green-dark);border-color:var(--psas-green-dark);color:#111}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:20px}
+  .card h2{margin:0 0 4px;font-size:15px;font-weight:700}
+  .card .sub{margin:0 0 16px;font-size:13px;color:var(--muted)}
+
+  .drop{border:2px dashed var(--line);border-radius:var(--radius);padding:34px 20px;text-align:center;transition:.15s;cursor:pointer;background:#151516}
+  .drop.hot{border-color:var(--psas-green);background:#2b2510}
+  .drop svg{width:38px;height:38px;color:var(--psas-green);margin-bottom:8px}
+  .drop strong{display:block;font-size:15px}
+  .drop small{color:var(--muted)}
+
+  .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:8px}
+  .page{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#161618}
+  .page .thumb{aspect-ratio:3/4;background:#121214;display:grid;place-items:center;overflow:hidden}
+  .page .thumb canvas{max-width:100%;max-height:100%;display:block}
+  .page .meta{padding:6px 8px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}
+  .page .tools{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-top:1px solid var(--line)}
+  .page .tools button{flex:1 1 auto;min-width:0}
+
+  .btn{appearance:none;border:1px solid var(--line);background:#161618;color:var(--ink);padding:7px 10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.12s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+  .btn:hover{background:#131315}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.icon{padding:6px 8px;font-size:14px;line-height:1}
+  .btn.danger{color:var(--danger);border-color:#f0c9c4}
+  .btn.danger:hover{background:#131315}
+  .btn.primary{background:var(--psas-orange);border-color:var(--psas-orange);color:#111;padding:12px 22px;font-size:15px}
+  .btn.primary:hover{background:var(--psas-orange-dark);border-color:var(--psas-orange-dark);color:#111}
+  .btn.ghost{background:transparent}
+
+  .row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  select,.check{font-size:14px}
+  select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#161618;min-width:160px}
+  .check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:8px 0}
+  .check input{width:17px;height:17px;accent-color:var(--psas-green)}
+
+  .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+  .actions .hint{font-size:12px;color:var(--muted)}
+
+  .progress{margin-top:16px;display:none}
+  .progress.on{display:block}
+  .progress .track{height:9px;background:#121213;border-radius:99px;overflow:hidden}
+  .progress .fill{height:100%;width:0;background:var(--psas-green);transition:width .2s;color:#111}
+  .progress .label{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .result{display:none;margin-top:16px;padding:16px;border:1px solid rgba(245,197,24,0.3);background:#2b2510;border-radius:10px}
+  .result.on{display:block}
+  .result strong{color:var(--psas-green-dark)}
+
+  .note{font-size:12px;color:var(--muted);background:#2b2510;border:1px solid rgba(245,197,24,0.3);border-radius:10px;padding:12px 14px;margin-top:16px}
+  .note b{color:var(--psas-orange-dark)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  footer{text-align:center;font-size:12px;color:var(--muted);margin-top:28px}
+  @media (max-width:600px){ .btn.primary{width:100%} .actions{flex-direction:column;align-items:stretch} }
+
+  .redact{margin-top:14px;padding:12px 14px;border:1px solid #2e2e30;border-radius:10px;background:#151516}
+  .redact.on{border-color:rgba(245,197,24,0.3);background:#2b2510}
+  .redact .check{font-weight:600}
+  .redact details{margin-top:8px}
+  .redact summary{cursor:pointer;font-size:13px;color:var(--psas-green-dark);font-weight:600}
+  .redact .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;margin:10px 0 8px;font-size:13px}
+  .redact .presets label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .redact input[type=checkbox]{accent-color:var(--psas-green)}
+  .redact .custom label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:6px 0 4px}
+  .redact .custom input{width:100%;padding:8px 10px;border:1px solid #303033;border-radius:8px;font:inherit;font-size:13px}
+  .redact .rowopt{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:13px}
+  .redact .rowopt label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .redact .note2{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.getRegistration());</script>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2B705'/%3E%3Cpath d='M17 13l15 21 15-21M32 34v18' fill='none' stroke='%231D272F' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap&subset=latin-ext">
+<link rel="stylesheet" href="/yey.css">
+<script src="/yey.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="yey-mark" href="/" aria-label="YeY aplikace" title="Všechny aplikace"><svg viewBox="0 0 24 24"><path d="M5 3.5l7 10 7-10M12 13.5v8" stroke-width="3.6"/></svg></a>
+    <div>
+      <h1>PDF - OCR</h1>
+      <p>Rozpoznání dokumentu a uložení do PDF se správnou orientací</p>
+    </div>
+    <button class="info-btn" id="infoBtn" title="O nástroji" aria-label="O nástroji">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11.5" x2="12" y2="16"/><line x1="12" y1="8" x2="12" y2="8"/></svg>
+    </button>
+  </div>
+  <div class="accent"></div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>1 · Přidej stránky dokumentu</h2>
+    <p class="sub">Fotky, skeny nebo PDF (JPG, PNG, WEBP, PDF). Můžeš přidat víc souborů i stránek — vznikne jedno PDF.</p>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Přidat soubory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <strong>Přetáhni sem soubory nebo klikni</strong>
+      <small>Fotky, skeny nebo PDF · na telefonu můžeš rovnou vyfotit</small>
+    </div>
+    <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+    <div class="pages" id="pages"></div>
+  </div>
+
+  <div class="card" id="cfgCard" style="display:none">
+    <h2>2 · Nastavení</h2>
+    <p class="sub">Zkontroluj orientaci u náhledů výše (tlačítka ↺ ↻). Náhled = přesně tak se stránka uloží.</p>
+    <div class="row">
+      <div class="field">
+        <label for="lang">Jazyk rozpoznávání</label>
+        <select id="lang">
+          <option value="ces" selected>Čeština</option>
+          <option value="ces+eng">Čeština + angličtina</option>
+          <option value="eng">Angličtina</option>
+          <option value="ces+slk">Čeština + slovenština</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Rozpoznat text</label>
+        <label class="check"><input type="checkbox" id="doOcr" checked> Vyhledatelné PDF (text lze označit/hledat)</label>
+      </div>
+      <div class="field">
+        <label for="quality">Kvalita výstupu</label>
+        <select id="quality">
+          <option value="small">Úsporná – 150 dpi, malý soubor</option>
+          <option value="std">Standardní – 200 dpi</option>
+          <option value="high" selected>Vysoká – 300 dpi</option>
+          <option value="max">Výkresy / plány – 400 dpi</option>
+          <option value="orig">Originál PDF beze ztráty (jen slučování)</option>
+        </select>
+      </div>
+    </div>
+    <p class="sub" id="qualityHint" style="margin-top:6px"></p>
+    <div class="redact" id="redBox">
+      <label class="check"><input type="checkbox" id="doRed"> Začernit osobní údaje (redigovat)</label>
+      <div id="redOpts" hidden>
+        <details>
+          <summary>Co začernit – ve výchozím stavu všechny běžné údaje</summary>
+          <div class="presets" id="redPresets">
+            <label><input type="checkbox" value="email" checked> E-maily</label>
+            <label><input type="checkbox" value="tel" checked> Telefony</label>
+            <label><input type="checkbox" value="rc" checked> Rodná čísla</label>
+            <label><input type="checkbox" value="ucet" checked> Čísla účtů</label>
+            <label><input type="checkbox" value="iban" checked> IBAN</label>
+            <label><input type="checkbox" value="datum" checked> Data (dd.mm.rrrr)</label>
+            <label><input type="checkbox" value="op" checked> Čísla OP</label>
+            <label><input type="checkbox" value="spz" checked> SPZ</label>
+          </div>
+          <div class="custom">
+            <label for="redWords">Další text k začernění (jména, adresy…) – odděl středníkem</label>
+            <input type="text" id="redWords" placeholder="např. Jan Novák; Lítožnická 12">
+          </div>
+          <div class="rowopt">
+            <label><input type="radio" name="redColor" value="black" checked> černé pruhy</label>
+            <label><input type="radio" name="redColor" value="white"> bílé (vymazání)</label>
+          </div>
+        </details>
+        <div class="note2">Začerněné údaje se do PDF vůbec nedostanou – ani do obrázku, ani do textové vrstvy. Automatika nemusí najít vše, výsledek před odesláním zkontroluj. Pro ruční začernění tažením myši otevři <a href="redigovani.html">Redigování dokumentů</a>.</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="run">Vytvořit PDF</button>
+      <span class="hint" id="runHint">Vyhledatelné PDF, orientace podle náhledů</span>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn" id="runPng" style="padding:11px 18px;font-size:14px">Uložit jako PNG</button>
+      <select id="pngDpi" title="Rozlišení obrázku – čím víc, tím čitelnější kóty a větší soubor" style="padding:9px;border:1px solid var(--line);border-radius:8px;font-size:13px">
+        <option value="200">200 dpi</option>
+        <option value="300" selected>300 dpi – kóty čitelné</option>
+        <option value="400">400 dpi</option>
+        <option value="600">600 dpi – maximum</option>
+      </select>
+      <span class="hint">Každá strana jako samostatný obrázek v plném rozlišení (i jednotlivě tlačítkem PNG u náhledu).</span>
+    </div>
+
+    <div class="progress" id="prog">
+      <div class="track"><div class="fill" id="progFill"></div></div>
+      <div class="label" id="progLabel">Připravuji…</div>
+    </div>
+
+    <div class="result" id="result">
+      <strong>Hotovo.</strong> PDF je stažené. <button class="btn ghost" id="again" style="margin-left:8px">Stáhnout znovu</button>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>První spuštění potřebuje internet.</b> OCR engine a jazyková databáze se jednou stáhnou (pár MB) a prohlížeč si je uloží — příště je to rychlé. Zpracování běží celé u tebe v prohlížeči, nic se nikam neposílá.
+  </div>
+
+  <footer>Zpracování probíhá lokálně v prohlížeči</footer>
+</div>
+
+<div class="modal-overlay" id="infoModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <h3 id="infoTitle">O nástroji</h3>
+    <div class="modal-bar"></div>
+
+    <p class="modal-head">OCR → PDF — rozpoznávací nástroj</p>
+    <p class="modal-org">Samostatný nástroj, vše běží lokálně v prohlížeči.</p>
+
+    <p class="modal-p">Slouží k rozpoznání textu z fotografií, skenů a PDF a k jeho uložení do jednoho vyhledatelného PDF. Přijímá JPG, PNG, WEBP i PDF na vstupu; vícestránkové PDF se automaticky rozloží na jednotlivé strany. Na výstupu je vždy PDF, kde je nad obrázkem dokumentu neviditelná textová vrstva — text lze označit i vyhledat (Ctrl+F).</p>
+
+    <p class="modal-p">Orientaci každé stránky lze srovnat ručně (otočení 0/90/180/270°) i automaticky; náhled vždy odpovídá tomu, jak se stránka uloží. Zpracování probíhá lokálně v prohlížeči — žádný soubor se nikam neodesílá.</p>
+
+    <p class="modal-p">Při prvním spuštění se z internetu jednou stáhne OCR engine a jazyková databáze (pár MB); prohlížeč si je uloží, takže příště je nástroj rychlejší.</p>
+
+    <div class="modal-facts">
+      <div><b>Verze:</b> 1.0 · srpen 2026</div>
+      <div><b>Autor:</b> YeY · yey.cz</div>
+      <div><b>Vývoj podpořen:</b> AI asistentem Claude od <a href="https://claude.com" target="_blank" rel="noopener">Anthropicu</a> (claude.com)</div>
+      <div><b>Použité knihovny:</b> tesseract.js (Apache 2.0), pdf.js (Apache 2.0), pdf-lib (MIT)</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="infoClose">Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var pages = [];        // { id, bitmap, rotation, name }
+  var seq = 0;
+  var lastPdfBytes = null;
+  var lastName = "dokument.pdf";
+  var libsOk = (typeof Tesseract !== "undefined") && (typeof PDFLib !== "undefined");
+
+  if (typeof pdfjsLib !== "undefined"){
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+  }
+
+  var el = function(id){ return document.getElementById(id); };
+  var drop = el("drop"), fileInput = el("file"), pagesBox = el("pages"),
+      cfgCard = el("cfgCard"), runBtn = el("run"), runHint = el("runHint"),
+      prog = el("prog"), progFill = el("progFill"), progLabel = el("progLabel"),
+      result = el("result"), toastEl = el("toast");
+
+  /* ---------- helpers ---------- */
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove("on"); }, 3200);
+  }
+
+  function fileToBitmap(file){
+    // respect EXIF orientation from phone photos
+    return createImageBitmap(file, { imageOrientation: "from-image" })
+      .catch(function(){ return createImageBitmap(file); });
+  }
+
+  function renderCanvas(bitmap, rotation, maxSide){
+    var w = bitmap.width, h = bitmap.height, scale = 1;
+    if (maxSide){
+      var big = Math.max(w, h);
+      if (big > maxSide) scale = maxSide / big;
+    }
+    var sw = Math.round(w * scale), sh = Math.round(h * scale);
+    var swap = (rotation % 180) !== 0;
+    var cw = swap ? sh : sw, ch = swap ? sw : sh;
+    var c = document.createElement("canvas");
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.translate(cw / 2, ch / 2);
+    ctx.rotate(rotation * Math.PI / 180);
+    ctx.drawImage(bitmap, -sw / 2, -sh / 2, sw, sh);
+    return c;
+  }
+
+  /* ---------- page list ---------- */
+  function isPdf(f){ return f.type === "application/pdf" || /\.pdf$/i.test(f.name); }
+
+  function dropBusy(on, msg){
+    var s = drop.querySelector("strong");
+    if (on){
+      drop.style.pointerEvents = "none";
+      drop.style.opacity = ".6";
+      if (s) s.textContent = msg || "Načítám…";
+    } else {
+      drop.style.pointerEvents = "";
+      drop.style.opacity = "";
+      if (s) s.textContent = "Přetáhni sem soubory nebo klikni";
+    }
+  }
+
+  function addFiles(fileList){
+    var arr = Array.prototype.slice.call(fileList).filter(function(f){
+      return /^image\//.test(f.type) || isPdf(f);
+    });
+    if (!arr.length){ toast("Vyber prosím obrázky nebo PDF."); return; }
+    if (arr.some(isPdf)) dropBusy(true, "Načítám PDF…");
+    var chain = Promise.resolve();
+    arr.forEach(function(f){
+      chain = chain.then(function(){
+        if (isPdf(f)) return addPdf(f);
+        return fileToBitmap(f).then(function(bmp){
+          pages.push({ id: ++seq, bitmap: bmp, rotation: 0, name: f.name });
+        });
+      }).catch(function(err){
+        console.error(err);
+        toast("Soubor „" + f.name + "\" se nepodařilo načíst.");
+      });
+    });
+    chain.then(function(){ dropBusy(false); renderPages(); });
+  }
+
+  function addPdf(file){
+    if (typeof pdfjsLib === "undefined"){
+      toast("PDF knihovna se nenačetla (potřebuje internet).");
+      return Promise.resolve();
+    }
+    var srcBytes;
+    return file.arrayBuffer().then(function(buf){
+      srcBytes = new Uint8Array(buf.slice(0)); // kopie pro bezeztrátové slučování (pdf.js buffer přebírá)
+      return pdfjsLib.getDocument({ data: buf }).promise;
+    }).then(function(pdf){
+      var src = { bytes: srcBytes, pdf: pdf, name: file.name };
+      var total = pdf.numPages;
+      var chain = Promise.resolve();
+      var loadPage = function(pageNum){
+        chain = chain.then(function(){
+          dropBusy(true, "Načítám PDF – strana " + pageNum + " / " + total + "…");
+          return pdf.getPage(pageNum).then(function(page){
+            var base = page.getViewport({ scale: 1 });
+            // jen náhled – pro výstup se strana vykreslí znovu v požadované kvalitě
+            var scale = Math.min(2, 1600 / Math.max(base.width, base.height));
+            var vp = page.getViewport({ scale: scale });
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.round(vp.width);
+            canvas.height = Math.round(vp.height);
+            var ctx = canvas.getContext("2d");
+            return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
+              return createImageBitmap(canvas);
+            }).then(function(bmp){
+              canvas.width = canvas.height = 0;
+              pages.push({ id: ++seq, bitmap: bmp, rotation: 0, name: file.name + " · str. " + pageNum,
+                src: src, pageNum: pageNum, ptW: base.width, ptH: base.height });
+            });
+          });
+        });
+      };
+      for (var i = 1; i <= total; i++) loadPage(i);
+      return chain;
+    });
+  }
+
+  /* ---------- kvalita výstupu ---------- */
+  var QUALITY = {
+    small: { dpi: 150, jpg: 0.72, maxImg: 2000 },
+    std:   { dpi: 200, jpg: 0.85, maxImg: 3000 },
+    high:  { dpi: 300, jpg: 0.92, maxImg: 0 },
+    max:   { dpi: 400, jpg: 0.95, maxImg: 0 },
+    orig:  { dpi: 400, jpg: 0.95, maxImg: 0, vector: true }
+  };
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var MAX_AREA = IOS ? 16e6 : 60e6, MAX_SIDE = IOS ? 4096 * 2 : 16000;
+  function getQuality(){ return QUALITY[el("quality").value] || QUALITY.high; }
+  function updateQualityHint(){
+    var v = el("quality").value, h = el("qualityHint"), ocr = el("doOcr").checked, red = el("doRed").checked;
+    if (v === "orig") h.textContent = (ocr || red)
+      ? "Originál beze ztráty jde jen při slučování bez OCR a bez začernění – teď se použije 400 dpi. Pro bezeztrátové sloučení vypni „Vyhledatelné PDF“."
+      : "Strany z PDF se zkopírují tak, jak jsou (vektorově, text i čáry zůstanou ostré). Fotky se vloží v plném rozlišení.";
+    else if (v === "max") h.textContent = "Pro velké výkresy (A2–A0). Soubor bude větší a zpracování pomalejší" + (ocr ? ", OCR může u velkých formátů trvat dlouho." : ".");
+    else if (v === "small") h.textContent = "Malý soubor pro e-mail. Na drobný text a výkresy nestačí.";
+    else h.textContent = "";
+  }
+  // vykreslí stranu pro výstup (PDF strany znovu v požadovaném dpi, obrázky v plném / omezeném rozlišení)
+  function outputCanvas(p, q){
+    if (!p.src) return Promise.resolve(renderCanvas(p.bitmap, p.rotation, q.maxImg || 0));
+    return p.src.pdf.getPage(p.pageNum).then(function(page){
+      var scale = q.dpi / 72;
+      var w = p.ptW * scale, h = p.ptH * scale;
+      var lim = Math.min(1, Math.sqrt(MAX_AREA / (w * h)), MAX_SIDE / Math.max(w, h));
+      scale *= lim;
+      var vp = page.getViewport({ scale: scale });
+      var c = document.createElement("canvas");
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
+        if (!p.rotation) return c;
+        var r = renderCanvas(c, p.rotation);
+        c.width = c.height = 0;
+        return r;
+      });
+    });
+  }
+  // fyzická velikost strany v bodech (PDF strany si ponechají původní formát)
+  function pageSizePt(p, canvas){
+    if (!p.src) return [canvas.width, canvas.height];
+    var swap = (p.rotation % 180) !== 0;
+    return swap ? [p.ptH, p.ptW] : [p.ptW, p.ptH];
+  }
+  function addJpgPage(doc, p, canvas, q){
+    var dataUrl = canvas.toDataURL("image/jpeg", q.jpg);
+    var sz = pageSizePt(p, canvas);
+    canvas.width = canvas.height = 0;
+    return doc.embedJpg(dataUrl).then(function(img){
+      doc.addPage(sz).drawImage(img, { x: 0, y: 0, width: sz[0], height: sz[1] });
+    });
+  }
+
+  function renderPages(){
+    pagesBox.innerHTML = "";
+    pages.forEach(function(p, i){
+      var card = document.createElement("div");
+      card.className = "page";
+
+      var thumb = document.createElement("div");
+      thumb.className = "thumb";
+      thumb.appendChild(renderCanvas(p.bitmap, p.rotation, 320));
+      card.appendChild(thumb);
+
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      meta.innerHTML = "<span>Strana " + (i + 1) + "</span><span>" + p.rotation + "°</span>";
+      card.appendChild(meta);
+
+      var tools = document.createElement("div");
+      tools.className = "tools";
+      tools.appendChild(mkBtn("↺", "Otočit vlevo", function(){ rotate(p, -90); }));
+      tools.appendChild(mkBtn("↻", "Otočit vpravo", function(){ rotate(p, 90); }));
+      tools.appendChild(mkBtn("⇅", "Auto (zkušební)", function(ev){ autoRotate(p, ev.target); }));
+      tools.appendChild(mkBtn("PNG", "Uložit tuto stranu jako PNG", function(ev){ exportPng([p], ev.target); }));
+      if (i > 0) tools.appendChild(mkBtn("←", "Posunout dopředu", function(){ move(i, -1); }));
+      if (i < pages.length - 1) tools.appendChild(mkBtn("→", "Posunout dozadu", function(){ move(i, 1); }));
+      var del = mkBtn("✕", "Odebrat", function(){ pages.splice(i, 1); renderPages(); });
+      del.classList.add("danger");
+      tools.appendChild(del);
+      card.appendChild(tools);
+
+      pagesBox.appendChild(card);
+    });
+    cfgCard.style.display = pages.length ? "block" : "none";
+    hideResult();
+  }
+
+  function mkBtn(label, title, fn){
+    var b = document.createElement("button");
+    b.className = "btn icon";
+    b.textContent = label;
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  function rotate(p, delta){ p.rotation = ((p.rotation + delta) % 360 + 360) % 360; renderPages(); }
+  function move(i, dir){ var j = i + dir; var t = pages[i]; pages[i] = pages[j]; pages[j] = t; renderPages(); }
+
+  /* ---------- auto orientation (best effort via Tesseract OSD) ---------- */
+  function autoRotate(p, btn){
+    if (!libsOk){ toast("Knihovny se nenačetly — otoč prosím ručně."); return; }
+    var old = btn.textContent; btn.textContent = "…"; btn.disabled = true;
+    Tesseract.createWorker("osd", 0)
+      .then(function(worker){
+        var canvas = renderCanvas(p.bitmap, p.rotation, 1400);
+        return worker.detect(canvas).then(function(res){
+          return worker.terminate().then(function(){ return res; });
+        });
+      })
+      .then(function(res){
+        var deg = (res && res.data && res.data.orientation_degrees) || 0;
+        if (deg){ p.rotation = ((p.rotation + deg) % 360 + 360) % 360; renderPages(); toast("Orientace upravena o " + deg + "° — zkontroluj náhled."); }
+        else { toast("Automatika nenašla otočení — vypadá to rovně."); }
+      })
+      .catch(function(){ toast("Automatické narovnání selhalo. Otoč prosím ručně (↺ ↻)."); })
+      .then(function(){ btn.textContent = old; btn.disabled = false; });
+  }
+
+  /* ---------- build PDF ---------- */
+  function setProgress(pct, label){
+    prog.classList.add("on");
+    progFill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    if (label) progLabel.textContent = label;
+  }
+  function hideProgress(){ prog.classList.remove("on"); progFill.style.width = "0%"; }
+  function showResult(){ result.classList.add("on"); }
+  function hideResult(){ result.classList.remove("on"); lastPdfBytes = null; }
+
+  function download(bytes, name){
+    var blob = new Blob([bytes], { type: "application/pdf" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+
+  runBtn.addEventListener("click", function(){
+    if (!pages.length) return;
+    if (!libsOk){ toast("Knihovny se nenačetly — zkontroluj připojení a načti stránku znovu."); return; }
+    var lang = el("lang").value;
+    var doOcr = el("doOcr").checked;
+    runBtn.disabled = true; hideResult();
+    lastName = "dokument-" + new Date().toISOString().slice(0,10) + ".pdf";
+
+    var doRed = el("doRed").checked;
+    if (doRed && !redRegs().length){ toast("Vyber, co se má začernit."); runBtn.disabled = false; return; }
+    if (doRed) lastName = lastName.replace(/\.pdf$/, "_redigovano.pdf");
+    (doRed ? buildRedacted(lang, doOcr) : doOcr ? buildSearchable(lang) : buildImageOnly())
+      .then(function(bytes){
+        lastPdfBytes = bytes;
+        download(bytes, lastName);
+        hideProgress(); showResult();
+        toast("PDF vytvořeno.");
+      })
+      .catch(function(err){
+        console.error(err);
+        hideProgress();
+        toast("Něco se pokazilo: " + (err && err.message ? err.message : "neznámá chyba"));
+      })
+      .then(function(){ runBtn.disabled = false; });
+  });
+
+  function buildSearchable(lang){
+    var q = getQuality();
+    setProgress(2, "Načítám OCR engine (" + lang + ")…");
+    var worker;
+    return Tesseract.createWorker(lang, 1, {
+      logger: function(m){
+        if (m && m.status === "recognizing text"){
+          // per-page progress is blended in the loop below
+        }
+      }
+    }).then(function(w){
+      worker = w;
+      var pageBytes = [];
+      var chain = Promise.resolve();
+      pages.forEach(function(p, i){
+        chain = chain.then(function(){
+          setProgress(5 + (i / pages.length) * 85, "Rozpoznávám stranu " + (i + 1) + " / " + pages.length + "…");
+          return outputCanvas(p, q).then(function(canvas){
+            return worker.recognize(canvas, {}, { pdf: true }).then(function(out){ canvas.width = canvas.height = 0; return out; });
+          }).then(function(out){
+            var pdf = out && out.data && out.data.pdf;
+            if (!pdf) throw new Error("OCR nevrátilo PDF");
+            pageBytes.push(new Uint8Array(pdf));
+          });
+        });
+      });
+      return chain.then(function(){ return worker.terminate(); }).then(function(){ return pageBytes; });
+    }).then(function(pageBytes){
+      setProgress(94, "Spojuji stránky do PDF…");
+      return mergePdfs(pageBytes);
+    });
+  }
+
+
+  /* ---------- redigování: najít osobní údaje v OCR a začernit je ---------- */
+  var RED_PRESETS = {
+    email: /[\w.+-]+@[\w-]+(\.[\w-]+)+/g,
+    tel: /(\+|00)?(420|421)?\s?\b[1-9]\d{2}\s?\d{3}\s?\d{3}\b/g,
+    rc: /\b\d{2}[0-35-8]\d[0-3]\d\s?\/?\s?\d{3,4}\b/g,
+    ucet: /\b(\d{1,6}\s?-\s?)?\d{2,10}\s?\/\s?\d{4}\b/g,
+    iban: /\b[A-Z]{2}\d{2}(\s?\d{4}){4,6}\b/g,
+    datum: /\b\d{1,2}\.\s?\d{1,2}\.\s?\d{4}\b/g,
+    op: /\b\d{9}\b/g,
+    spz: /\b\d[A-Z]\d\s?\d{4}\b|\b\d[A-Z]{2}\s?\d{4}\b/g
+  };
+  function redRegs(){
+    var regs = [];
+    document.querySelectorAll("#redPresets input:checked").forEach(function(c){ regs.push(new RegExp(RED_PRESETS[c.value].source, "g")); });
+    el("redWords").value.split(/\s*;\s*/).filter(Boolean).forEach(function(t){
+      regs.push(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*"), "gi"));
+    });
+    return regs;
+  }
+  function ocrLines(d){
+    if (d.lines && d.lines.length) return d.lines;
+    var L = [];
+    (d.blocks || []).forEach(function(b){ (b.paragraphs || []).forEach(function(p){ (p.lines || []).forEach(function(l){ L.push(l); }); }); });
+    return L;
+  }
+  function findBoxes(data, regs){
+    var s = "", map = [], lines = ocrLines(data);
+    lines.forEach(function(l, li){
+      (l.words || []).forEach(function(w, wi){
+        if (wi) { s += " "; map.push(null); }
+        for (var k = 0; k < w.text.length; k++) map.push({ li: li, w: w });
+        s += w.text;
+      });
+      s += "\n"; map.push(null);
+    });
+    var boxes = [], seen = [];
+    regs.forEach(function(re){
+      re.lastIndex = 0; var m;
+      while ((m = re.exec(s))){
+        if (!m[0].length){ re.lastIndex++; continue; }
+        var a = m.index, b = a + m[0].length;
+        if (seen.some(function(r){ return a < r[1] && b > r[0]; })) continue;
+        seen.push([a, b]);
+        var perLine = {};
+        for (var i = a; i < b; i++){
+          var c = map[i]; if (!c) continue;
+          var bb = c.w.bbox, r = perLine[c.li];
+          perLine[c.li] = r ? { x0: Math.min(r.x0, bb.x0), y0: Math.min(r.y0, bb.y0), x1: Math.max(r.x1, bb.x1), y1: Math.max(r.y1, bb.y1) } : { x0: bb.x0, y0: bb.y0, x1: bb.x1, y1: bb.y1 };
+        }
+        Object.keys(perLine).forEach(function(k){ boxes.push(perLine[k]); });
+      }
+    });
+    return { boxes: boxes, hits: seen.length };
+  }
+  function paintBoxes(canvas, boxes){
+    var ctx = canvas.getContext("2d"), pad = Math.max(2, Math.round(canvas.width / 600));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    var white = (document.querySelector('input[name="redColor"]:checked') || {}).value === "white";
+    boxes.forEach(function(b){
+      var x = b.x0 - pad, y = b.y0 - pad, w = b.x1 - b.x0 + 2 * pad, hh = b.y1 - b.y0 + 2 * pad;
+      ctx.fillStyle = white ? "#fff" : "#000"; ctx.fillRect(x, y, w, hh);
+      if (white){ ctx.strokeStyle = "#999"; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, hh); }
+    });
+  }
+  function buildRedacted(lang, searchable){
+    var regs = redRegs(), q = getQuality();
+    setProgress(2, "Načítám OCR engine (" + lang + ")…");
+    var worker, total = 0, parts = [];
+    return Tesseract.createWorker(lang, 1).then(function(w){
+      worker = w;
+      var chain = Promise.resolve();
+      pages.forEach(function(p, i){
+        chain = chain.then(function(){
+          var base = 5 + (i / pages.length) * 85, step = 85 / pages.length;
+          setProgress(base, "Hledám osobní údaje – strana " + (i + 1) + " / " + pages.length + "…");
+          var canvas;
+          return outputCanvas(p, q).then(function(c){
+            canvas = c;
+            return worker.recognize(canvas, {}, { blocks: true, pdf: searchable });
+          }).then(function(out){
+            var f = findBoxes(out.data, regs);
+            total += f.hits;
+            if (!f.boxes.length){ parts.push(searchable ? { pdf: new Uint8Array(out.data.pdf) } : { canvas: canvas, p: p }); return; }
+            paintBoxes(canvas, f.boxes);
+            if (!searchable){ parts.push({ canvas: canvas, p: p }); return; }
+            setProgress(base + step / 2, "Rozpoznávám začerněnou stranu " + (i + 1) + " / " + pages.length + "…");
+            return worker.recognize(canvas, {}, { pdf: true }).then(function(o2){ parts.push({ pdf: new Uint8Array(o2.data.pdf) }); });
+          });
+        });
+      });
+      return chain.then(function(){ return worker.terminate(); });
+    }).then(function(){
+      setProgress(94, "Spojuji stránky do PDF…");
+      var PDFDocument = PDFLib.PDFDocument;
+      return PDFDocument.create().then(function(doc){
+        var chain = Promise.resolve();
+        parts.forEach(function(part){
+          chain = chain.then(function(){
+            if (part.pdf) return PDFDocument.load(part.pdf).then(function(src){
+              return doc.copyPages(src, src.getPageIndices()).then(function(cp){ cp.forEach(function(pg){ doc.addPage(pg); }); });
+            });
+            return addJpgPage(doc, part.p, part.canvas, q);
+          });
+        });
+        return chain.then(function(){ return doc.save(); });
+      });
+    }).then(function(bytes){
+      setTimeout(function(){ toast(total ? "Začerněno údajů: " + total + " — zkontroluj výsledek." : "Žádné osobní údaje se nenašly — nic nebylo začerněno."); }, 400);
+      return bytes;
+    });
+  }
+  el("doRed").addEventListener("change", function(){
+    el("redOpts").hidden = !this.checked;
+    el("redBox").classList.toggle("on", this.checked);
+  });
+
+  function buildImageOnly(){
+    var q = getQuality();
+    setProgress(10, q.vector ? "Slučuji dokumenty…" : "Skládám PDF z obrázků…");
+    var PDFDocument = PDFLib.PDFDocument, srcCache = new Map();
+    return PDFDocument.create().then(function(doc){
+      var chain = Promise.resolve();
+      pages.forEach(function(p, i){
+        chain = chain.then(function(){
+          setProgress(10 + (i / pages.length) * 85, "Přidávám stranu " + (i + 1) + " / " + pages.length + "…");
+          if (q.vector && p.src){
+            // bezeztrátově: zkopírovat původní stranu PDF
+            var load = srcCache.get(p.src);
+            if (!load){ load = PDFDocument.load(p.src.bytes, { ignoreEncryption: true }); srcCache.set(p.src, load); }
+            return load.then(function(src){
+              return doc.copyPages(src, [p.pageNum - 1]);
+            }).then(function(cp){
+              var pg = cp[0];
+              if (p.rotation) pg.setRotation(PDFLib.degrees(((pg.getRotation().angle + p.rotation) % 360 + 360) % 360));
+              doc.addPage(pg);
+            });
+          }
+          return outputCanvas(p, q).then(function(canvas){ return addJpgPage(doc, p, canvas, q); });
+        });
+      });
+      return chain.then(function(){ return doc.save(); });
+    });
+  }
+
+  function mergePdfs(list){
+    var PDFDocument = PDFLib.PDFDocument;
+    return PDFDocument.create().then(function(merged){
+      var chain = Promise.resolve();
+      list.forEach(function(bytes){
+        chain = chain.then(function(){
+          return PDFDocument.load(bytes).then(function(src){
+            return merged.copyPages(src, src.getPageIndices()).then(function(copied){
+              copied.forEach(function(pg){ merged.addPage(pg); });
+            });
+          });
+        });
+      });
+      return chain.then(function(){ return merged.save(); });
+    });
+  }
+
+  /* ---------- export do PNG ---------- */
+  function exportPng(list, btn){
+    if (el("doRed").checked){ toast("PNG se ukládá bez začernění. Pro redigovaný výstup použij PDF, nebo začernění vypni."); return; }
+    var dpi = +el("pngDpi").value, q = { dpi: dpi, maxImg: 0 };
+    var old = btn.textContent; btn.disabled = true; runBtn.disabled = true;
+    var big = 0, chain = Promise.resolve();
+    list.forEach(function(p, k){
+      chain = chain.then(function(){
+        btn.textContent = list.length > 1 ? "PNG " + (k + 1) + "/" + list.length + "…" : "…";
+        return outputCanvas(p, q).then(function(c){
+          if (p.src){ var want = p.ptW * p.ptH * (dpi / 72) * (dpi / 72); if (c.width * c.height < want * 0.97) big = Math.max(big, Math.round(dpi * Math.sqrt(c.width * c.height / want))); }
+          return new Promise(function(res, rej){
+            c.toBlob(function(b){ c.width = c.height = 0; b ? res(b) : rej(new Error("Obrázek je pro prohlížeč příliš velký – zkus nižší dpi.")); }, "image/png");
+          });
+        }).then(function(blob){
+          var base = p.name.replace(/\.(pdf|jpe?g|png|webp|heic)\b/ig, "").replace(/[\\/:*?"<>|·]+/g, " ").replace(/\s+/g, " ").trim() || "strana";
+          var url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = base + "_" + dpi + "dpi.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+          return new Promise(function(r){ setTimeout(r, 400); });
+        });
+      });
+    });
+    chain.then(function(){
+      toast(big ? "Uloženo. Strana je velmi velká – rozlišení omezeno na cca " + big + " dpi (limit prohlížeče)." : "PNG uloženo (" + dpi + " dpi).");
+    }).catch(function(err){ console.error(err); toast("Export PNG selhal: " + (err && err.message ? err.message : "neznámá chyba")); })
+      .then(function(){ btn.textContent = old; btn.disabled = false; runBtn.disabled = false; });
+  }
+  el("runPng").addEventListener("click", function(){ if (pages.length) exportPng(pages.slice(), this); });
+
+  el("again").addEventListener("click", function(){
+    if (lastPdfBytes) download(lastPdfBytes, lastName);
+  });
+
+  el("quality").addEventListener("change", updateQualityHint);
+  el("doRed").addEventListener("change", updateQualityHint);
+  el("doOcr").addEventListener("change", updateQualityHint);
+  updateQualityHint();
+  el("doOcr").addEventListener("change", function(){
+    runHint.textContent = this.checked
+      ? "Vyhledatelné PDF, orientace podle náhledů"
+      : "PDF z obrázků (bez rozpoznání textu), orientace podle náhledů";
+  });
+
+  /* ---------- input wiring ---------- */
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  drop.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); } });
+  fileInput.addEventListener("change", function(){ addFiles(this.files); this.value = ""; });
+
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("hot"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("hot"); });
+  });
+  drop.addEventListener("drop", function(e){ if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+
+  window.addEventListener("dragover", function(e){ e.preventDefault(); });
+  window.addEventListener("drop", function(e){ e.preventDefault(); });
+
+  /* ---------- about modal ---------- */
+  var infoModal = el("infoModal");
+  el("infoBtn").addEventListener("click", function(){ infoModal.hidden = false; });
+  el("infoClose").addEventListener("click", function(){ infoModal.hidden = true; });
+  infoModal.addEventListener("click", function(e){ if (e.target === infoModal) infoModal.hidden = true; });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") infoModal.hidden = true; });
+
+  if (!libsOk){
+    toast("Nepodařilo se načíst knihovny — bez internetu OCR nepoběží.");
+  }
+})();
+</script>
+<a id="ps-zpet" href="/" title="Zpět na rozcestník" style="display:none;position:fixed;left:12px;bottom:12px;z-index:99999;background:#d4a017;color:#111;font:600 13px Arial,sans-serif;padding:9px 14px;border-radius:20px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)">&larr; Aplikace</a>
+<script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.getElementById('ps-zpet').style.display='block';</script>
+</body>
+</html>
