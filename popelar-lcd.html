@@ -15,7 +15,7 @@
    PICTURE: LCD displej s tištěným pozadím ulice a černými segmenty, duchy segmentů prosvítají
    COLOUR and TYPE: zelená #009645 tělo, oranžová #F27D00 tlačítka, LCD olivová; Russo One + Arial
    LAYOUT: konzole uprostřed, tlačítka po stranách displeje, pod 640px pod displejem */
-:root{color-scheme:light dark;--bg:light-dark(#e4e8e1,#111613);--ink:light-dark(#18201b,#e6ece7);--mute:light-dark(#4d5a51,#9fb0a4);--g:#f5c518;--gd:#f5c518;--o:#f5c518}
+:root{color-scheme:light dark;--bg:light-dark(#e4e8e1,#111613);--ink:light-dark(#18201b,#e6ece7);--mute:light-dark(#4d5a51,#9fb0a4);--g:#d8b25c;--gd:#d8b25c;--o:#d8b25c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
@@ -23,22 +23,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helveti
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <meta name="theme-color" content="#0b0b0c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2B705'/%3E%3Cpath d='M17 13l15 21 15-21M32 34v18' fill='none' stroke='%231D272F' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap&subset=latin-ext">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d8b25c'/%3E%3Cpath d='M17 13l15 21 15-21M32 34v18' fill='none' stroke='%23141007' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="/yey.css">
 <script src="/yey.js"></script>
 </head>
 <body>
 <style>
 .wrap{max-width:max(340px,min(1000px,calc((100dvh - 40px)*1.45)));margin:0 auto}
-.dev{background:linear-gradient(160deg,#f5c518,var(--g) 40%,var(--gd));border-radius:30px;padding:0 clamp(14px,2.4vw,26px) clamp(16px,2.4vw,26px);box-shadow:0 2px 0 #f5c518 inset,0 -6px 0 #f5c518 inset,0 24px 50px -18px rgba(0,40,20,.55);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "l scr r" "m m m";gap:14px clamp(12px,2vw,24px);align-items:center;color:#111}
-.top{grid-area:top;display:flex;align-items:center;gap:12px;background:#151517;margin:0 calc(-1*clamp(14px,2.4vw,26px));padding:10px clamp(16px,2.6vw,28px);border-radius:30px 30px 0 0;box-shadow:0 -4px 0 #f5c518 inset;color:#fff}
-.logo{width:42px;height:42px;flex:none;background:#161618;color:var(--g);border-radius:10px;display:grid;place-items:center;font:22px 'Russo One',Arial,sans-serif}
-.top h1{margin:0;font:clamp(24px,4vw,36px)/1 'Russo One',Arial,sans-serif;font-style:italic;letter-spacing:.5px;text-shadow:2px 2px 0 #f5c518}
+.dev{background:linear-gradient(160deg,#d8b25c,var(--g) 40%,var(--gd));border-radius:30px;padding:0 clamp(14px,2.4vw,26px) clamp(16px,2.4vw,26px);box-shadow:0 2px 0 #d8b25c inset,0 -6px 0 #d8b25c inset,0 24px 50px -18px rgba(0,40,20,.55);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "l scr r" "m m m";gap:14px clamp(12px,2vw,24px);align-items:center;color:#141007}
+.top{grid-area:top;display:flex;align-items:center;gap:12px;background:#151414;margin:0 calc(-1*clamp(14px,2.4vw,26px));padding:10px clamp(16px,2.6vw,28px);border-radius:30px 30px 0 0;box-shadow:0 -4px 0 #d8b25c inset;color:#fff}
+.logo{width:42px;height:42px;flex:none;background:#181716;color:var(--g);border-radius:10px;display:grid;place-items:center;font:22px 'Russo One',Arial,sans-serif}
+.top h1{margin:0;font:clamp(24px,4vw,36px)/1 'Russo One',Arial,sans-serif;font-style:italic;letter-spacing:.5px;text-shadow:2px 2px 0 #d8b25c}
 .top small{display:block;font-size:13px;opacity:.95;margin-top:3px}
 .top .ver{margin-left:auto;font:13px 'Russo One',Arial,sans-serif;font-style:italic;background:rgba(0,0,0,.18);padding:4px 10px;border-radius:20px;white-space:nowrap}
-.scr{grid-area:scr;background:#1d2a22;border-radius:14px;padding:clamp(8px,1.4vw,14px);box-shadow:0 3px 0 #f5c518,inset 0 4px 10px #000}
-.lcd{position:relative;aspect-ratio:8/5;border-radius:6px;overflow:hidden;background:#262629}
+.scr{grid-area:scr;background:#1d2a22;border-radius:14px;padding:clamp(8px,1.4vw,14px);box-shadow:0 3px 0 #d8b25c,inset 0 4px 10px #000}
+.lcd{position:relative;aspect-ratio:8/5;border-radius:6px;overflow:hidden;background:#292725}
 .lcd canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pad{--bs:clamp(56px,7vw,72px);--sp:clamp(8px,1.4vw,14px);position:relative;align-self:stretch;width:calc(var(--bs) + 14px)}
 .pad.l{grid-area:l}.pad.r{grid-area:r}
@@ -47,19 +47,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helveti
 .pad .btn:first-child{top:calc(var(--sp) + (100% - 2*var(--sp))*.40)}
 .pad .btn:last-child{top:calc(var(--sp) + (100% - 2*var(--sp))*.70)}
 .btn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;color:#fff;font:bold 12px Arial,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.btn i{display:block;width:var(--bs,clamp(56px,7vw,72px));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5c518,var(--o) 55%,#f5c518);box-shadow:0 6px 0 #f5c518,0 9px 14px rgba(0,0,0,.35);transition:transform .05s,box-shadow .05s;color:#111}
-.btn.on i,.btn:active i{transform:translateY(5px);box-shadow:0 1px 0 #f5c518,0 3px 6px rgba(0,0,0,.35)}
-.btn:focus-visible i{outline:3px solid #2a2a2d;outline-offset:4px}
+.btn i{display:block;width:var(--bs,clamp(56px,7vw,72px));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8b25c,var(--o) 55%,#d8b25c);box-shadow:0 6px 0 #d8b25c,0 9px 14px rgba(0,0,0,.35);transition:transform .05s,box-shadow .05s;color:#141007}
+.btn.on i,.btn:active i{transform:translateY(5px);box-shadow:0 1px 0 #d8b25c,0 3px 6px rgba(0,0,0,.35)}
+.btn:focus-visible i{outline:3px solid #322e28;outline-offset:4px}
 .mid{grid-area:m;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px}
-.pill{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#1c1a12;color:#fff;font:bold 14px Arial,sans-serif;box-shadow:0 4px 0 #f5c518;cursor:pointer}
-.pill:active{transform:translateY(3px);box-shadow:0 1px 0 #f5c518}
-.pill:focus-visible{outline:3px solid #2a2a2d;outline-offset:2px}
-.pill.o{background:#161618;color:var(--gd)}
+.pill{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#1d1a15;color:#fff;font:bold 14px Arial,sans-serif;box-shadow:0 4px 0 #d8b25c;cursor:pointer}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 #d8b25c}
+.pill:focus-visible{outline:3px solid #322e28;outline-offset:2px}
+.pill.o{background:#181716;color:var(--gd)}
 @media(max-width:640px){.dev{grid-template-columns:1fr 1fr;grid-template-areas:"top top" "scr scr" "l r" "m m"}.pad{width:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 4px}.pad .btn{position:static;translate:none}.pad.l .btn:first-child,.pad.r .btn:last-child{align-self:flex-end}.pad.l .btn:last-child,.pad.r .btn:first-child{align-self:flex-start}.pad.l .btn:first-child{margin-right:12%}.pad.r .btn:first-child{margin-left:12%}.top .ver{display:none}}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 32px;margin-top:26px}
 .info h2{font:20px/1.2 'Russo One',Arial,sans-serif;margin:0 0 6px}
 .info p{margin:0;color:var(--mute)}
-kbd{display:inline-block;font:bold 13px Arial,sans-serif;padding:1px 7px;border-radius:5px;background:var(--o);color:#111;white-space:nowrap}
+kbd{display:inline-block;font:bold 13px Arial,sans-serif;padding:1px 7px;border-radius:5px;background:var(--o);color:#141007;white-space:nowrap}
 .hs{font:28px/1.1 'Russo One',Arial,sans-serif;color:var(--g)}
 </style>
 <main class="band"><div class="wrap">
@@ -130,7 +130,7 @@ function bg(){
     for(const r of RAMP){ctx.strokeStyle='#F27D00';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(r[0]-4,r[1]+2);ctx.lineTo(r[2],r[3]+2);ctx.stroke();ctx.strokeStyle='#c46400';ctx.lineWidth=2;for(let t=.1;t<1;t+=.18){ctx.beginPath();ctx.moveTo(lerp(r[0],r[2],t),lerp(r[1],r[3],t)+4);ctx.lineTo(lerp(r[0],r[2],t)-6,lerp(r[1],r[3],t)+16);ctx.stroke()}}
     ctx.restore()}
   // cedule PS
-  ctx.fillStyle='#F2B705';ctx.fillRect(404,232,46,22);ctx.fillStyle='#1D272F';ctx.fillRect(404,250,46,4);ctx.fillStyle='#1D272F';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('YeY',427,248);
+  ctx.fillStyle='#d8b25c';ctx.fillRect(404,232,46,22);ctx.fillStyle='#141007';ctx.fillRect(404,250,46,4);ctx.fillStyle='#141007';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('YeY',427,248);
 }
 
 /* ---- LCD segmenty ---- */

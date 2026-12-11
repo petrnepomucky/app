@@ -7,10 +7,10 @@
     <style>
         /* === FIREMNÍ STYLY V SOULADU S MANUÁLEM === */
         :root {
-            --brand-green: #f5c518;
-            --brand-orange: #ffd84d;
+            --brand-green: #d8b25c;
+            --brand-orange: #e6c77f;
             --brand-black: #000000;
-            --brand-white: #141416;
+            --brand-white: #151414;
         }
 
         * {
@@ -114,7 +114,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(14, 14, 16, 0.94);
+            background-color: rgba(11, 11, 12, 0.94);
             color: var(--brand-white);
             display: flex;
             flex-direction: column;
@@ -235,8 +235,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.getRegistration());</script>
 <meta name="theme-color" content="#0b0b0c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2B705'/%3E%3Cpath d='M17 13l15 21 15-21M32 34v18' fill='none' stroke='%231D272F' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap&subset=latin-ext">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d8b25c'/%3E%3Cpath d='M17 13l15 21 15-21M32 34v18' fill='none' stroke='%23141007' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="/yey.css">
 <script src="/yey.js"></script>
 </head>
@@ -416,7 +416,7 @@
         }
 
         function draw() {
-            ctx.fillStyle = "#141416";
+            ctx.fillStyle = "#151414";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
@@ -432,12 +432,12 @@
             }
 
             // Jídlo (Oranžová)
-            ctx.fillStyle = "#f4f4f5";
+            ctx.fillStyle = "#f2ede2";
             ctx.fillRect(food.x + 1, food.y + 1, gridSize - 2, gridSize - 2);
 
             // Had (Zelená)
             snake.forEach(segment => {
-                ctx.fillStyle = "#f5c518";
+                ctx.fillStyle = "#d8b25c";
                 ctx.fillRect(segment.x + 1, segment.y + 1, gridSize - 2, gridSize - 2);
             });
         }

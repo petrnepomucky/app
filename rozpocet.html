@@ -6,21 +6,21 @@
 <meta name="theme-color" content="#0b0b0c">
 <title>Rozpočet stavby</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=latin-ext,cyrillic" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0b0c;--card:#161618;--card2:#1e1e21;--line:rgba(255,255,255,.09);--text:#f4f4f5;--muted:#8e8e93;--gold:#f5c518;--gold2:#d4a017}
+:root{--bg:#0b0b0c;--card:#151414;--card2:#201e1b;--line:rgba(242,237,226,.09);--text:#f2ede2;--muted:#a69c88;--gold:#d8b25c;--gold2:#bd9640}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
-  background-image:radial-gradient(800px 500px at 100% -10%,rgba(245,197,24,.14),transparent 60%),linear-gradient(180deg,#0e0e10,#070708)}
+body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(800px 500px at 100% -10%,rgba(216,178,92,.14),transparent 60%),linear-gradient(180deg,#0f0e0d,#070606)}
 .wrap{max-width:680px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 120px}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .back{color:var(--gold);text-decoration:none;font-weight:600;white-space:nowrap}
 .top h1{flex:1;text-align:center;font-size:17px;font-weight:700}
-.lang{display:flex;background:#1e1e21;border:1px solid var(--line);border-radius:10px;padding:2px}
+.lang{display:flex;background:#201e1b;border:1px solid var(--line);border-radius:10px;padding:2px}
 .lang button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:6px 9px;border-radius:8px;cursor:pointer}
-.lang button.on{background:var(--gold);color:#111}
-.tape{height:6px;border-radius:2px;background:repeating-linear-gradient(90deg,#1a1a1a 0 1px,transparent 1px 8px),linear-gradient(var(--gold),var(--gold2));opacity:.9}
-.prog{height:4px;background:#222;border-radius:4px;margin:14px 0 6px;overflow:hidden}
+.lang button.on{background:var(--gold);color:#141007}
+.tape{height:6px;border-radius:2px;background:repeating-linear-gradient(90deg,#1b1917 0 1px,transparent 1px 8px),linear-gradient(var(--gold),var(--gold2));opacity:.9}
+.prog{height:4px;background:#24211d;border-radius:4px;margin:14px 0 6px;overflow:hidden}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));width:0;transition:width .3s}
 .stepinfo{color:var(--muted);font-size:13px;margin-bottom:18px}
 h2{font-size:28px;font-weight:800;letter-spacing:-.6px;margin-bottom:6px}
@@ -29,7 +29,7 @@ h2{font-size:28px;font-weight:800;letter-spacing:-.6px;margin-bottom:6px}
 .card h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
-.chip.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+.chip.on{background:var(--gold);color:#141007;border-color:var(--gold);font-weight:600}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:13px;color:var(--muted)}
 input[type=text],input[type=number],textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;outline:none}
@@ -40,19 +40,19 @@ textarea{min-height:90px;resize:vertical}
 .toggle:last-child{border:0}
 .sw{position:relative;width:51px;height:31px;flex:none}
 .sw input{opacity:0;width:0;height:0}
-.sw span{position:absolute;inset:0;background:#39393d;border-radius:31px;transition:.2s;cursor:pointer}
+.sw span{position:absolute;inset:0;background:#3d3830;border-radius:31px;transition:.2s;cursor:pointer}
 .sw span::before{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}
 .sw input:checked+span{background:var(--gold)}
 .sw input:checked+span::before{transform:translateX(20px)}
 .nav{position:fixed;left:0;right:0;bottom:0;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:rgba(11,11,12,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
 .nav .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
 .btn{flex:1;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
-.btn.pri{background:var(--gold);color:#111}
-.btn.sec{background:#26262a;color:var(--text)}
+.btn.pri{background:var(--gold);color:#141007}
+.btn.sec{background:#2b2824;color:var(--text)}
 .btn:disabled{opacity:.35}
-.out{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;max-height:52vh;overflow:auto;background:#0f0f11}
+.out{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;max-height:52vh;overflow:auto;background:#100f0e}
 .hint{font-size:13px;color:var(--muted);line-height:1.45;margin-top:8px}
-.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%) translateY(-80px);background:var(--gold);color:#111;font-weight:700;padding:10px 18px;border-radius:999px;transition:.3s;z-index:9}
+.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%) translateY(-80px);background:var(--gold);color:#141007;font-weight:700;padding:10px 18px;border-radius:999px;transition:.3s;z-index:9}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .step{display:none}.step.on{display:block;animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

@@ -8,26 +8,26 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
-  --green:#f5c518;--green-dark:#f5c518;--green-50:#f5c518;--green-15:#2b2510;
-  --orange:#f5c518;--orange-15:#2b2510;--orange-dark:#f5c518;
-  --ink:#d8d8da;--muted:#9c9ca2;--line:#2e2e31;--bg:#131315;--card:#161618}
+  --green:#d8b25c;--green-dark:#d8b25c;--green-50:#d8b25c;--green-15:#2e281d;
+  --orange:#d8b25c;--orange-15:#2e281d;--orange-dark:#d8b25c;
+  --ink:#dfd5bf;--muted:#a49a87;--line:#36322b;--bg:#151413;--card:#181716}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;font-family:Arial,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;display:flex;flex-direction:column}
-header.top{background:#151517;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 20px}
-.logo{width:40px;height:40px;border-radius:8px;background:#161618;color:var(--green);font-weight:900;display:grid;place-items:center;font-size:17px}
+header.top{background:#151414;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 20px}
+.logo{width:40px;height:40px;border-radius:8px;background:#181716;color:var(--green);font-weight:900;display:grid;place-items:center;font-size:17px}
 .top h1{margin:0;font-size:18px}
 .top .sub{font-size:12px;opacity:.9}
-.stripe{height:5px;background:var(--orange);flex:none;color:#111}
+.stripe{height:5px;background:var(--orange);flex:none;color:#141007}
 .bar{background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .grp>span.l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-right:2px}
-button{background:#161618;color:var(--ink);border:1px solid #323235;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px;font-family:inherit}
+button{background:#181716;color:var(--ink);border:1px solid #3b362f;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px;font-family:inherit}
 button:hover:not(:disabled){border-color:var(--green);color:var(--green-dark)}
 button:disabled{opacity:.45;cursor:default}
-button.pri{background:var(--green);border-color:var(--green);color:#111;font-weight:700}
-button.pri:hover:not(:disabled){background:var(--green-dark);color:#111}
-input[type=number],select{border:1px solid #323235;border-radius:6px;padding:5px 6px;font-size:13px;font-family:inherit;width:62px;background:#161618}
+button.pri{background:var(--green);border-color:var(--green);color:#141007;font-weight:700}
+button.pri:hover:not(:disabled){background:var(--green-dark);color:#141007}
+input[type=number],select{border:1px solid #3b362f;border-radius:6px;padding:5px 6px;font-size:13px;font-family:inherit;width:62px;background:#181716}
 select{width:auto}
 label.chk{display:flex;align-items:center;gap:4px;font-size:13px}
 .work{flex:1;display:flex;min-height:0}
@@ -35,23 +35,23 @@ label.chk{display:flex;align-items:center;gap:4px;font-size:13px}
 .side h2{margin:0 0 8px;font-size:13px;color:var(--green)}
 .tile{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:5px 6px;margin-bottom:5px;cursor:pointer;font-size:12px}
 .tile.sel{border-color:var(--orange);background:var(--orange-15)}
-.tile .n{background:var(--green);color:#111;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:11px;flex:none}
+.tile .n{background:var(--green);color:#141007;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:11px;flex:none}
 .tile .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile button{padding:1px 5px;font-size:11px}
 .hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}
 .hint b{color:var(--ink)}
-.stage{flex:1;position:relative;min-width:0;background:#39393d}
+.stage{flex:1;position:relative;min-width:0;background:#3e3b37}
 canvas#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.drop{position:absolute;inset:24px;border:2px dashed #2a2a2d;border-radius:14px;display:grid;place-items:center;text-align:center;color:#fff;font-size:16px;line-height:1.6;pointer-events:none;background:rgba(0,0,0,.12)}
-.drop.over{background:rgba(212,160,23,0.45);color:#111}
+.drop{position:absolute;inset:24px;border:2px dashed #322e28;border-radius:14px;display:grid;place-items:center;text-align:center;color:#fff;font-size:16px;line-height:1.6;pointer-events:none;background:rgba(0,0,0,.12)}
+.drop.over{background:rgba(189,150,64,0.45);color:#141007}
 .status{position:absolute;left:10px;bottom:10px;background:rgba(29,29,29,.82);color:#fff;border-radius:6px;padding:5px 9px;font-size:12px;pointer-events:none;max-width:calc(100% - 20px)}
 .busy{position:absolute;inset:0;background:rgba(255,255,255,0.12);display:none;place-items:center;font-size:16px;font-weight:700;color:var(--green-dark);z-index:5}
 .busy.on{display:grid}
 @media (max-width:760px){.side{display:none}.top .sub{display:none}}
 </style>
 <meta name="theme-color" content="#0b0b0c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2B705'/%3E%3Cpath d='M17 13l15 21 15-21M32 34v18' fill='none' stroke='%231D272F' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap&subset=latin-ext">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d8b25c'/%3E%3Cpath d='M17 13l15 21 15-21M32 34v18' fill='none' stroke='%23141007' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="/yey.css">
 <script src="/yey.js"></script>
 </head>

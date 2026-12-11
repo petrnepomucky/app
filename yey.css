@@ -1,63 +1,66 @@
-/* ===== YeY – společný vzhled nástrojů na app.yey.cz (černá · šedá · žlutá · zlatá) ===== */
-:root{--yey-bg:#0b0b0c;--yey-bg2:#151517;--yey-line:rgba(255,255,255,.1);--yey-text:#f4f4f5;--yey-muted:#8e8e93;
-  --yey-gold:#f5c518;--yey-gold2:#d4a017;--yey-yel:#F2B705;color-scheme:dark}
+/* ===== YeY – společný vzhled nástrojů na app.yey.cz – téma „Trezor“ (teplá čerň · krémová · matné zlato) ===== */
+:root{--yey-bg:#0b0b0c;--yey-bg2:#151414;--yey-bg3:#201e1b;--yey-line:#322e28;--yey-text:#f2ede2;--yey-muted:#a69c88;
+  --yey-gold:#d8b25c;--yey-gold2:#bd9640;--yey-gold-soft:rgba(216,178,92,.13);--yey-yel:#d8b25c;--yey-on-gold:#141007;color-scheme:dark}
 
 /* písmo nástrojů (hry si nechávají své) */
-html[data-kind="tool"] body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+html[data-kind="tool"] body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 html[data-kind="tool"] body{background-color:var(--yey-bg)}
-::selection{background:rgba(245,197,24,.35);color:#fff}
+::selection{background:rgba(216,178,92,.35);color:#fff}
 
 /* horní lišta s aplikacemi */
-#yey-nav{position:relative;z-index:1000;flex:none;background:rgba(11,11,12,.92);border-bottom:1px solid var(--yey-line);
-  font:600 13px Inter,-apple-system,"Segoe UI",Arial,sans-serif;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#yey-nav{position:relative;z-index:1000;flex:none;background:rgba(11,11,12,.94);border-bottom:1px solid var(--yey-line);
+  font:600 13px Syne,ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #yey-nav .in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 8px;-webkit-overflow-scrolling:touch}
 #yey-nav .in::-webkit-scrollbar{display:none}
 #yey-nav a{flex:none;display:flex;align-items:center;gap:7px;color:var(--yey-muted);text-decoration:none;padding:9px 12px;
   border-bottom:2px solid transparent;white-space:nowrap;line-height:1.2}
-#yey-nav a:hover{color:var(--yey-text);background:rgba(255,255,255,.05)}
+#yey-nav a:hover{color:var(--yey-text);background:var(--yey-gold-soft)}
 #yey-nav a.on{color:var(--yey-gold);border-bottom-color:var(--yey-gold)}
 #yey-nav a.home{color:var(--yey-text);margin-right:6px}
-#yey-nav .ym{width:20px;height:20px;border-radius:6px;background:var(--yey-yel);display:grid;place-items:center}
-#yey-nav .ym svg{width:13px;height:13px;fill:none;stroke:#1D272F;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+#yey-nav .ym{width:20px;height:20px;border-radius:5px;background:var(--yey-gold-soft);border:1px solid var(--yey-gold);display:grid;place-items:center}
+#yey-nav .ym svg{width:12px;height:12px;fill:none;stroke:var(--yey-gold);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 #ps-zpet,#ps-nav{display:none!important}
 @media print{#yey-nav{display:none!important}}
 
 /* logo YeY v hlavičce nástroje */
-.yey-mark{flex:none;width:40px;height:40px;border-radius:10px;background:var(--yey-yel)!important;display:grid!important;place-items:center;
-  position:relative;overflow:hidden;box-shadow:0 6px 20px rgba(242,183,5,.28);text-decoration:none}
-.yey-mark svg{width:24px;height:24px;fill:none;stroke:#1D272F;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
-.yey-mark::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,#1D272F 0 1.5px,transparent 1.5px 6px);opacity:.45}
+.yey-mark{flex:none;width:40px;height:40px;border-radius:10px;background:var(--yey-gold-soft)!important;border:1px solid var(--yey-gold);
+  display:grid!important;place-items:center;position:relative;overflow:hidden;text-decoration:none}
+.yey-mark svg{width:22px;height:22px;fill:none;stroke:var(--yey-gold);stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+.yey-mark::after{content:"";position:absolute;left:5px;right:5px;bottom:4px;height:2px;background:repeating-linear-gradient(90deg,var(--yey-gold) 0 2px,transparent 2px 6px);opacity:.8}
 
-/* žlutý svinovací metr místo zeleno-oranžového proužku */
+/* tečkovaná zlatá linka místo zeleno-oranžového proužku */
 html[data-kind="tool"] header .accent,html[data-kind="tool"] .stripe,html[data-kind="tool"] .prouzek{
-  background:repeating-linear-gradient(90deg,#1a1a1a 0 1px,transparent 1px 8px),linear-gradient(var(--yey-gold),var(--yey-gold2))!important;
-  min-height:6px;box-shadow:0 0 18px rgba(245,197,24,.22)}
-html[data-kind="tool"] header .accent{height:7px}
+  background:repeating-linear-gradient(90deg,var(--yey-gold) 0 2px,transparent 2px 7px)!important;
+  min-height:3px;box-shadow:none!important;opacity:.9}
+html[data-kind="tool"] header .accent{height:3px}
 
-/* hlavičky nástrojů – tmavé, nadpis žlutě */
+/* hlavičky nástrojů – nadpisy písmem Syne */
 html[data-kind="tool"] header h1,html[data-kind="tool"] .hb-main b,html[data-kind="tool"] .znacka .nm{
-  font-family:'Barlow Condensed',Inter,sans-serif!important;color:var(--yey-yel)!important;letter-spacing:.2px;font-weight:700}
-html[data-kind="tool"] header h1{font-size:24px}
-html[data-kind="tool"] .hb-main b{font-size:26px}
+  font-family:Syne,ui-sans-serif,system-ui,sans-serif!important;color:var(--yey-text)!important;letter-spacing:-.01em;font-weight:700}
+html[data-kind="tool"] header h1{font-size:23px}
+html[data-kind="tool"] .hb-main b{font-size:24px}
+html[data-kind="tool"] h2,html[data-kind="tool"] h3{font-family:Syne,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.005em}
+html[data-kind="tool"] header p,html[data-kind="tool"] header small{color:var(--yey-muted)}
 
 /* formulářové prvky */
 html[data-kind="tool"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
-html[data-kind="tool"] select,html[data-kind="tool"] textarea{color:var(--yey-text);background-color:#1c1c1f;border-color:rgba(255,255,255,.14)}
-html[data-kind="tool"] input::placeholder,html[data-kind="tool"] textarea::placeholder{color:#6c6c72}
+html[data-kind="tool"] select,html[data-kind="tool"] textarea{color:var(--yey-text);background-color:var(--yey-bg);border-color:var(--yey-line)}
+html[data-kind="tool"] input:focus,html[data-kind="tool"] select:focus,html[data-kind="tool"] textarea:focus{border-color:var(--yey-gold);outline:none}
+html[data-kind="tool"] input::placeholder,html[data-kind="tool"] textarea::placeholder{color:#6f6758}
 html[data-kind="tool"] input[type=checkbox],html[data-kind="tool"] input[type=radio],html[data-kind="tool"] input[type=range]{accent-color:var(--yey-gold)}
-html[data-kind="tool"] option{background:#1c1c1f;color:var(--yey-text)}
-html[data-kind="tool"] kbd{background:#26262a;color:var(--yey-text);border-color:rgba(255,255,255,.18)}
+html[data-kind="tool"] option{background:var(--yey-bg2);color:var(--yey-text)}
+html[data-kind="tool"] kbd{background:var(--yey-bg3);color:var(--yey-text);border-color:var(--yey-line)}
 html[data-kind="tool"] a{color:var(--yey-gold)}
 html[data-kind="tool"] ::-webkit-scrollbar{width:10px;height:10px}
-html[data-kind="tool"] ::-webkit-scrollbar-thumb{background:#2c2c30;border-radius:10px;border:2px solid #0b0b0c}
+html[data-kind="tool"] ::-webkit-scrollbar-thumb{background:#322e28;border-radius:10px;border:2px solid #0b0b0c}
 html[data-kind="tool"] ::-webkit-scrollbar-track{background:transparent}
 
 /* ===== úpravy po aplikacích ===== */
 #eqSave{display:none!important}  /* uložení do Správy budov – tady nepatří */
 [data-app="vykresy"] .install,[data-app="plany"] .install{display:none!important}
 @media print{html[data-kind="tool"] body{background:#fff!important;color:#111!important}}
-[data-app="had"] body{color:#f4f4f5}
-[data-app="had"] .phone-body{background:linear-gradient(160deg,#2c2c30,#141416)!important;border-color:#000!important;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)!important}
+[data-app="had"] body{color:#f2ede2}
+[data-app="had"] .phone-body{background:linear-gradient(160deg,#2b2824,#151414)!important;border-color:#000!important;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)!important}
 [data-app="had"] .phone-screen{border-color:#000!important}
-html[data-app="dispecink"]{--acc:#f5c518}
-[data-app="had"] .overlay{color:#f4f4f5!important}
+html[data-app="dispecink"]{--acc:#d8b25c}
+[data-app="had"] .overlay{color:#f2ede2!important}
